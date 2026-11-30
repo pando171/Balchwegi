@@ -11,23 +11,7 @@
 
 ---
 
-## 1. GitHub Pages에 올리기 (한 번만)
-
-1. GitHub에 로그인 → 오른쪽 위 **＋ → New repository**
-   - Repository name: `balchwegi` (원하는 이름 가능)
-   - **Public** 선택 (무료 계정은 공개 저장소만 Pages 가능) → **Create repository**
-2. 만들어진 저장소 화면에서 **uploading an existing file** (또는 Add file → Upload files)
-3. 이 폴더 **안의 파일·폴더 전부**(index.html, app.js, app.css, manifest.webmanifest, sw.js, lib, icons, README.md)를 끌어다 놓기 → **Commit changes**
-   - `index.html`이 저장소 맨 위(루트)에 있어야 함
-4. 저장소 **Settings → Pages**
-   - Source: **Deploy from a branch** / Branch: **main**, 폴더 **/(root)** → **Save**
-5. 1~2분 뒤 같은 화면 위쪽에 주소가 뜸: `https://아이디.github.io/balchwegi/`
-
-> 파일을 고쳐서 다시 올렸는데 폰에서 옛날 화면이 나오면, `sw.js` 맨 위 `VERSION = 'v1'`을 `'v2'`처럼 바꿔서 같이 올리면 새로 받아짐.
-
----
-
-## 2. 안드로이드: 공유 메뉴에 넣기
+## 1. 안드로이드: 공유 메뉴에 넣기
 
 1. 폰 **크롬**으로 `https://pando171.github.io/Balchwegi/` 열기
 2. 오른쪽 위 **⋮ → 홈 화면에 추가** (또는 **앱 설치**) → 설치
@@ -37,7 +21,7 @@
 
 ---
 
-## 3. 아이폰
+## 2. 아이폰
 
 ### 방법 A. 제일 쉬움 (단축어 없이)
 
@@ -84,7 +68,7 @@ URL 열기    ← 텍스트
 
 ---
 
-## 4. 발췌기 화면
+## 3. 발췌기 화면
 
 - **위**: 미리보기 (⤢로 크게 보기)
 - **가운데**: 옵션이 펼쳐져 있음. 이름 없는 대사 이름 붙이기, 내 테마(코드 가져오기·Claude로 테마 만들기 안내 파일), 캔버스 비율, 구성, 글꼴(글자 모양 칩), 텍스트 수치, 색상, 대사, 번역, 지문
