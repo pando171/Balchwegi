@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="발췌기">
+  <meta name="description" content="AI 채팅 대화를 붙여넣거나 공유해서 서술형으로 예쁘게 발췌">
+  <title>발췌기</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon192.png">
+  <link rel="apple-touch-icon" href="icons/icon180.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="head">
+      <b class="ttl">발췌기</b>
+      <span class="count" id="count"></span>
+      <span class="spacer"></span>
+      <button class="hbtn" id="editRevert" hidden>되돌리기</button>
+      <button class="hbtn" id="editToggle">✎ 본문 수정</button>
+      <button class="hbtn" id="close">새 글</button>
+    </header>
+
+    <!-- 미리보기 -->
+    <div class="left">
+      <div class="edit-hint" id="editHint" hidden>고칠 지문·대사를 누르기</div>
+      <div class="stage" id="stage"><div id="out"></div></div>
+      <button class="zoom" id="zoomBtn" title="크게 보기">⤢</button>
+      <div class="drawer" id="drawer" hidden>
+        <textarea id="editText" rows="4" spellcheck="false"></textarea>
+        <span class="drawer-tip">대사는 <b>이름 | 대사</b>, 번역은 다음 줄에 <b>(번역)</b></span>
+        <div class="drawer-btns">
+          <button class="cbtn" id="editKind">대사로 바꾸기</button>
+          <button class="cbtn" id="editDelete">빼기</button>
+          <span class="spacer"></span>
+          <button class="cbtn" id="editCancel">취소</button>
+          <button class="cbtn dark" id="editApply">적용</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 옵션 (항상 펼침) -->
+    <div class="opts ctrl" id="opts">
+      <div class="scroll">
+        <section class="sec" id="unnamedBox" data-sec="unnamed" hidden>
+          <button class="sec-h"><span>이름 없는 대사</span><i></i></button>
+          <div class="sec-b">
+            <p class="note">이름을 적으면 <b>이름 | 대사</b>로 바뀌어요. 비워 두면 그대로 발췌돼요.</p>
+            <div id="unnamed" class="unnamed"></div>
+            <datalist id="knownNames"></datalist>
+          </div>
+        </section>
+
+        <section class="sec design-on" id="designBox" data-sec="design" hidden>
+          <button class="sec-h"><span>디자인 테마</span><em id="designName"></em><i></i></button>
+          <div class="sec-b">
+            <div id="fields" class="fields"></div>
+            <button class="cbtn wide" id="designOff">기본 꾸미기로 돌아가기</button>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="preset">
+          <button class="sec-h"><span>내 테마</span><i></i></button>
+          <div class="sec-b">
+            <div class="presets" id="presets"></div>
+            <div class="pair">
+              <button class="cbtn" id="presetSave">지금 설정 저장</button>
+              <button class="cbtn" id="presetImport">코드로 가져오기</button>
+            </div>
+            <div class="inline" id="saveBox" hidden>
+              <input type="text" id="presetName" maxlength="20" placeholder="테마 이름">
+              <button class="cbtn dark" id="presetSaveOk">저장</button>
+            </div>
+            <div class="inline col" id="importBox" hidden>
+              <textarea id="presetCode" rows="3" placeholder="발췌기테마{...} 코드를 붙여넣기"></textarea>
+              <button class="cbtn dark" id="presetImportOk">가져오기</button>
+            </div>
+            <button class="link" id="guideDl">Claude로 테마 만들기 · 안내 파일 받기</button>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="ratio">
+          <button class="sec-h"><span>캔버스 비율</span><i></i></button>
+          <div class="sec-b">
+            <div class="seg ratio" data-k="ratio"><button data-v="auto">전체</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button><button data-v="3:4">3:4</button><button data-v="2:3">2:3</button><button data-v="9:16">9:16</button><button data-v="4:3">4:3</button><button data-v="16:9">16:9</button></div>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="layout" data-basic>
+          <button class="sec-h"><span>구성</span><i></i></button>
+          <div class="sec-b"><div class="layouts" id="layouts"></div></div>
+        </section>
+
+        <section class="sec" data-sec="font" data-basic>
+          <button class="sec-h"><span>글꼴</span><i></i></button>
+          <div class="sec-b">
+            <span class="rl">지문</span>
+            <div class="fchips" id="narrChips"></div>
+            <span class="rl">대사</span>
+            <div class="fchips" id="dialChips"></div>
+            <select id="narrFont" hidden></select><select id="dialFont" hidden></select>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="text">
+          <button class="sec-h"><span>텍스트</span><i></i></button>
+          <div class="sec-b">
+            <div id="tune" class="tune"></div>
+            <button class="cbtn wide" id="tuneReset">기본값으로</button>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="color" data-basic>
+          <button class="sec-h"><span>색상</span><i></i></button>
+          <div class="sec-b">
+            <div class="swatches">
+              <label class="sw"><span class="sl">대사</span><input type="color" id="dial"><code id="dialHex"></code></label>
+              <label class="sw"><span class="sl">지문</span><input type="color" id="narr"><code id="narrHex"></code></label>
+              <label class="sw"><span class="sl">배경</span><input type="color" id="bg"><code id="bgHex"></code></label>
+            </div>
+            <button class="cbtn wide" id="colorReset">기본 색으로</button>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="dial">
+          <button class="sec-h"><span>대사</span><i></i></button>
+          <div class="sec-b">
+            <span class="rl">이름 굵기</span>
+            <div class="seg" data-k="nameBold"><button data-v="false">기본</button><button data-v="true">굵게</button></div>
+            <input type="checkbox" id="nameBold" hidden>
+            <span class="rl">이름 뒤 기호</span>
+            <div class="seg" data-k="sepText"><button data-v="|">|</button><button data-v="·">·</button><button data-v=":">:</button><button data-v="/">/</button><button data-v="">없음</button></div>
+            <span class="rl">대사 따옴표</span>
+            <div class="seg" data-k="dialQuote"><button data-v="none">없음</button><button data-v="curly">“ ”</button><button data-v="corner">「 」</button></div>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="trans">
+          <button class="sec-h"><span>번역 (괄호 줄)</span><i></i></button>
+          <div class="sec-b">
+            <div class="seg" data-k="translation"><button data-v="below">아래에</button><button data-v="hide">숨김</button><button data-v="only">번역만</button></div>
+            <span class="rl">괄호</span>
+            <div class="seg" data-k="transParen"><button data-v="true">( ) 넣기</button><button data-v="false">빼기</button></div>
+            <span class="rl">모양</span>
+            <div class="seg" data-k="transStyle"><button data-v="dial">대사처럼 작게</button><button data-v="narr">지문처럼</button></div>
+          </div>
+        </section>
+
+        <section class="sec" data-sec="narr">
+          <button class="sec-h"><span>지문 · 기타</span><i></i></button>
+          <div class="sec-b">
+            <span class="rl" data-basic>지문 기울임</span>
+            <div class="seg" data-k="italic" data-basic><button data-v="false">기본</button><button data-v="true">기울임</button></div>
+            <input type="checkbox" id="italic" hidden>
+            <label class="chk" id="userWrap" hidden><input type="checkbox" id="includeUser"> 내 메시지 포함</label>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <nav class="bar">
+      <button class="bar-b" id="copyOpen">복사</button>
+      <button class="bar-b btn" id="saveBtn">이미지 저장</button>
+      <button class="bar-b btn primary" id="shareBtn">공유하기</button>
+    </nav>
+  </div>
+
+  <!-- 복사 메뉴 -->
+  <div class="menu-bg" id="copyBg" hidden></div>
+  <div class="menu" id="copyMenu" hidden>
+    <button class="menu-b btn" data-act="copy-png">이미지 복사</button>
+    <button class="menu-b btn" data-act="copy-text">텍스트 복사</button>
+    <button class="menu-b btn" data-act="copy-html">HTML 코드 복사</button>
+    <button class="menu-b cancel" id="copyClose">취소</button>
+  </div>
+
+  <!-- 글 넣기 화면 -->
+  <section class="intake" id="intake" hidden>
+    <div class="in-head">
+      <b class="ttl">발췌기</b>
+      <span class="spacer"></span>
+      <button class="hbtn" id="intakeClose" hidden>✕</button>
+    </div>
+    <div class="in-body">
+      <textarea id="intakeText" placeholder="발췌할 대화를 여기에 붙여넣기&#10;&#10;*지문은 이렇게*&#10;이름 | 대사&#10;(번역)&#10;&#10;따옴표 대사 &quot;…&quot; 도 알아서 인식해요"></textarea>
+      <label class="chk" id="appendWrap" hidden><input type="checkbox" id="appendMode"> 지금 발췌에 이어 붙이기</label>
+      <div class="in-btns">
+        <button class="bar-b" id="pasteBtn">클립보드 붙여넣기</button>
+        <button class="bar-b primary" id="intakeGo">발췌하기</button>
+      </div>
+      <details class="help">
+        <summary>앱에서 바로 보내는 법</summary>
+        <div class="help-b">
+          <p><b>안드로이드</b> · 크롬 메뉴 ⋮ → <b>홈 화면에 추가</b>(앱 설치)로 발췌기를 설치하면, 티팟·케이브덕에서 글을 길게 눌러 선택 → <b>공유</b> → <b>발췌기</b>로 바로 열려요.</p>
+          <p><b>아이폰</b> · 단축어 앱으로 '발췌기로 보내기' 단축어를 만들어 두면, 글 선택 → <b>공유</b> → <b>발췌기로 보내기</b>로 열려요. 만드는 법은 안내서(README)에 있어요.</p>
+          <p>공유 메뉴가 없는 화면에서는 <b>복사</b> 후 여기서 <b>클립보드 붙여넣기</b>를 누르면 돼요.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 이미지 결과 (공유가 바로 안 될 때) -->
+  <section class="result" id="result" hidden>
+    <div class="res-card">
+      <div class="res-head"><b id="resTitle">이미지 완성</b><span class="spacer"></span><button class="hbtn" id="resClose">✕</button></div>
+      <div class="res-imgs" id="resImgs"></div>
+      <p class="note" id="resNote">이미지를 길게 눌러 사진에 저장할 수도 있어요.</p>
+      <div class="in-btns">
+        <button class="bar-b" id="resDownload">⤓ 파일로 받기</button>
+        <button class="bar-b primary" id="resShare">공유하기</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
