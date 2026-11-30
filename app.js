@@ -628,7 +628,7 @@ function openIntake() {
   $('appendMode').checked = false;
   $('intakeClose').hidden = !hasText();
   $('intake').hidden = false;
-  setTimeout(() => $('intakeText').focus(), 50);
+  // 키보드가 버튼을 가리지 않게 자동 포커스는 하지 않음
 }
 
 function loadText(text, append) {
@@ -658,7 +658,7 @@ function bindIntake() {
     try {
       const t = await navigator.clipboard.readText();
       if (!t.trim()) { toast('클립보드가 비어 있음'); return; }
-      $('intakeText').value = t;
+      loadText(t, $('appendMode').checked);
     } catch (e) {
       toast('클립보드를 못 읽음 · 입력칸을 길게 눌러 붙여넣기', 3000);
       $('intakeText').focus();
@@ -749,8 +749,18 @@ function bind() {
   buildPresets();
   sync();
   if (incoming) loadText(incoming, false);
-  else if (!hasText()) openIntake();
+  else openIntake(); // 그냥 열면 항상 글 넣기 화면부터 (지난 글은 ✕로 돌아가기)
   render();
+  // 단축어가 이미 열린 탭의 주소 #text= 만 바꿔서 여는 경우
+  window.addEventListener('hashchange', () => { const t = incomingText(); if (t) loadText(t, false); });
+  // 홈 화면 앱을 다시 켰을 때(새로고침 없이 이어서 열림) 글 넣기 화면 보여 주기
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    const t = incomingText();
+    if (t) { loadText(t, false); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 20000 && $('intake').hidden && !document.querySelector('.app.editing')) openIntake();
+  });
   if (document.fonts) document.fonts.ready.then(render);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();

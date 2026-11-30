@@ -1,5 +1,5 @@
 // 발췌기 · 서비스 워커 (앱 설치·오프라인용). 고칠 때마다 VERSION을 올리면 새 파일로 바뀜
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'balchwegi-' + VERSION;
 const SHELL = ['./', './index.html', './app.css', './app.js', './lib/render.js', './lib/export.js', './lib/guide.js', './manifest.webmanifest', './icons/icon192.png', './icons/icon512.png'];
 
